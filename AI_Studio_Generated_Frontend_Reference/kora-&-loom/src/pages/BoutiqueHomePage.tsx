@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import {
   BoutiqueCarouselSection,
   BoutiquePromoBanner,
@@ -22,16 +23,24 @@ import { BoutiqueCategory, SAREE_PRODUCTS } from '../data/boutiqueData';
 
 export function BoutiqueHomePage() {
   const { t } = useLanguage();
+  const location = useLocation();
   const [activeCategory, setActiveCategory] = useState<'All' | BoutiqueCategory>('All');
   const [priceFilter, setPriceFilter] = useState<PriceBandFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [expandPrimary, setExpandPrimary] = useState(false);
   const [expandNewArrivals, setExpandNewArrivals] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(true);
+
+  useEffect(() => {
+    const scrollTarget = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    if (!scrollTarget) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.state]);
 
   useEffect(() => {
     const updateScrollControls = () => {
@@ -163,15 +172,11 @@ export function BoutiqueHomePage() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FCF9F4] text-[#231712]">
+    <div className="min-h-screen overflow-x-clip bg-[#FCF9F4] pb-12 text-[#231712] md:pb-0">
       {/* Header with Single Menu Icon, Top-Left Search (md+) & Centered "Kora + Logo + Loom" */}
       <BoutiqueHeader
         activeCategory={activeCategory}
         onSelectCategory={handleSelectCategory}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchOpen={searchOpen}
-        onToggleSearch={setSearchOpen}
         onOpenAccount={() => setAccountOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
       />

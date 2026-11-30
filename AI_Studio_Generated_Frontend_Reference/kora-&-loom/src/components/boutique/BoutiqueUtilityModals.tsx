@@ -4,7 +4,14 @@ import { Link } from 'react-router-dom';
 import { useBoutiqueCart } from '../../context/BoutiqueCartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
-import { BRAND_INFO, getBoutiqueProductDetailPath, SAREE_PRODUCTS } from '../../data/boutiqueData';
+import {
+  BRAND_INFO,
+  getBoutiqueProductDetailPath,
+  getBoutiqueProductId,
+  SAREE_PRODUCTS,
+  SareeProduct,
+} from '../../data/boutiqueData';
+import { PRODUCTS } from '../../data/products';
 import { formatINR } from '../../utils/formatters';
 import { SafeImage } from '../common/SafeImage';
 
@@ -30,7 +37,33 @@ export function BoutiqueUtilityModals({
   const [otpCode, setOtpCode] = useState('');
   const [signedPhone, setSignedPhone] = useState('');
 
-  const savedProducts = SAREE_PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const savedProducts = wishlistIds
+    .map((id): SareeProduct | null => {
+      const boutiqueMatch = SAREE_PRODUCTS.find((p) => p.id === id);
+      if (boutiqueMatch) return boutiqueMatch;
+      const canonicalId = getBoutiqueProductId({ id });
+      const catalogMatch = PRODUCTS.find((p) => p.id === id || p.id === canonicalId);
+      if (!catalogMatch) return null;
+      return {
+        id: catalogMatch.id,
+        sku: catalogMatch.sku,
+        name: catalogMatch.name,
+        category: 'Kanchipuram Silks',
+        shortDesc: catalogMatch.oneLineBenefit,
+        drapeOptions: [{ label: catalogMatch.variants?.[0]?.label || 'Standard', multiplier: 1 }],
+        defaultOption: catalogMatch.variants?.[0]?.label || 'Standard',
+        originalPrice: catalogMatch.mrp,
+        price: catalogMatch.price,
+        rating: catalogMatch.rating,
+        reviewCount: catalogMatch.reviewCount,
+        image: catalogMatch.images[0]?.url || '',
+        secondaryImage: catalogMatch.images[1]?.url || catalogMatch.images[0]?.url || '',
+        fabricSpec: catalogMatch.weave,
+        blouseDetails: catalogMatch.blouseIncluded,
+        sectionTags: [],
+      };
+    })
+    .filter((p): p is SareeProduct => Boolean(p));
 
   const handleRequestOtp = (e: React.FormEvent) => {
     e.preventDefault();

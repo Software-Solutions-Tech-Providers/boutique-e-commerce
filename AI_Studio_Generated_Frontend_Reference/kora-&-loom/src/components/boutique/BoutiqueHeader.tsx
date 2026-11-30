@@ -2,15 +2,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpLeft,
   ChevronDown,
+  Clock,
   Heart,
   MapPin,
   Menu,
   Search,
   ShoppingBag,
+  Sparkles,
+  TrendingUp,
   User,
   X,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useBoutiqueCart } from '../../context/BoutiqueCartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { BoutiqueLogoMark } from './BoutiqueLogoMark';
@@ -19,17 +22,25 @@ import {
   BOUTIQUE_CATEGORIES,
   BoutiqueCategory,
   BRAND_INFO,
+  getBoutiqueCategoryPath,
 } from '../../data/boutiqueData';
 import { PRODUCTS } from '../../data/products';
-import { getWordCompletionSuggestions, splitHighlightSegments } from '../../utils/search';
+import {
+  FIXED_SEARCH_SUGGESTIONS,
+  getWordCompletionSuggestions,
+  splitHighlightSegments,
+  TRENDING_SEARCHES,
+} from '../../utils/search';
+
+const RECENT_SEARCHES_KEY = 'kl_recent_searches_v1';
 
 interface BoutiqueHeaderProps {
-  activeCategory: 'All' | BoutiqueCategory;
-  onSelectCategory: (cat: 'All' | BoutiqueCategory) => void;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
-  searchOpen: boolean;
-  onToggleSearch: (open: boolean) => void;
+  activeCategory?: 'All' | BoutiqueCategory;
+  onSelectCategory?: (cat: 'All' | BoutiqueCategory) => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  searchOpen?: boolean;
+  onToggleSearch?: (open: boolean) => void;
   onOpenAccount: () => void;
   onOpenWishlist: () => void;
 }
@@ -54,33 +65,80 @@ function HighlightedWord({ text, query }: { text: string; query: string }) {
 export function BoutiqueHeader({
   activeCategory,
   onSelectCategory,
-  searchQuery,
-  onSearchChange,
-  searchOpen,
-  onToggleSearch,
+  searchQuery: controlledSearchQuery,
+  onSearchChange: controlledOnSearchChange,
+  searchOpen: controlledSearchOpen,
+  onToggleSearch: controlledOnToggleSearch,
   onOpenAccount,
   onOpenWishlist,
 }: BoutiqueHeaderProps) {
   const navigate = useNavigate();
-  const { cartCount, openCart, wishlistIds } = useBoutiqueCart();
+  const { pathname, search } = useLocation();
+  const isHomePage = pathname === '/';
+
+  const {
+    cartCount,
+    openCart,
+    wishlistIds,
+    searchQuery: contextSearchQuery,
+    setSearchQuery: setContextSearchQuery,
+  } = useBoutiqueCart();
   const { language, setLanguage, t } = useLanguage();
+
+  const [internalSearchOpen, setInternalSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerSection, setDrawerSection] = useState<'sarees' | 'bridal' | null>('sarees');
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(RECENT_SEARCHES_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const searchQuery = controlledSearchQuery ?? contextSearchQuery;
+  const setSearchQuery = controlledOnSearchChange ?? setContextSearchQuery;
+  const searchOpen = controlledSearchOpen ?? internalSearchOpen;
+  const setSearchOpen = controlledOnToggleSearch ?? setInternalSearchOpen;
 
   const desktopSearchRef = useRef<HTMLDivElement | null>(null);
   const mobileSearchRef = useRef<HTMLDivElement | null>(null);
   const desktopInputRef = useRef<HTMLInputElement | null>(null);
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const hasQuery = searchQuery.trim().length > 0;
+
   const { inlineCompletion, suggestions } = useMemo(
     () => getWordCompletionSuggestions(PRODUCTS, searchQuery),
     [searchQuery]
   );
 
+  // Sync URL query param (?q=...) into the header search bar when navigating
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const urlQuery = params.get('q');
+    if (urlQuery !== null) {
+      setSearchQuery(urlQuery);
+    }
+    setMenuOpen(false);
+    setSearchOpen(false);
+    setActiveSuggestionIdx(-1);
+  }, [pathname, search, setSearchQuery, setSearchOpen]);
+
   useEffect(() => {
     setActiveSuggestionIdx(-1);
   }, [searchQuery]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recentSearches));
+    } catch {
+      // ignore storage quota
+    }
+  }, [recentSearches]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -88,38 +146,99 @@ export function BoutiqueHeader({
       const inDesktop = desktopSearchRef.current?.contains(target);
       const inMobile = mobileSearchRef.current?.contains(target);
       if (!inDesktop && !inMobile) {
-        onToggleSearch(false);
+        setSearchOpen(false);
         setActiveSuggestionIdx(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [onToggleSearch]);
+  }, [setSearchOpen]);
 
-  const submitWordSearch = (term: string) => {
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const recordRecentSearch = (term: string) => {
     const clean = term.trim();
-    onToggleSearch(false);
+    if (!clean) return;
+    setRecentSearches((prev) =>
+      [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 5)
+    );
+  };
+
+  const submitWordSearch = (term: string, scopeCat?: string) => {
+    const clean = term.trim();
+    if (clean) recordRecentSearch(clean);
+    setSearchOpen(false);
     setActiveSuggestionIdx(-1);
-    navigate(clean ? `/collections?q=${encodeURIComponent(clean)}` : '/collections');
+    const params = new URLSearchParams();
+    if (clean) params.set('q', clean);
+    if (scopeCat && scopeCat !== 'All') params.set('cat', scopeCat);
+    const qs = params.toString();
+    navigate(qs ? `/collections?${qs}` : '/collections');
+  };
+
+  const handleFixedSuggestionClick = (label: string, to: string) => {
+    recordRecentSearch(label);
+    setSearchQuery(label);
+    setSearchOpen(false);
+    setActiveSuggestionIdx(-1);
+    navigate(to);
   };
 
   const scrollToSection = (sectionId: string) => {
     setMenuOpen(false);
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (isHomePage) {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    navigate('/', { state: { scrollTo: sectionId } });
   };
 
   const handleSelectCatAndScroll = (cat: 'All' | BoutiqueCategory) => {
     setMenuOpen(false);
-    onSelectCategory(cat);
+    if (isHomePage && onSelectCategory) {
+      onSelectCategory(cat);
+      return;
+    }
+    navigate(getBoutiqueCategoryPath(cat));
   };
+
+  const emptyModeItems = useMemo(() => {
+    const items: Array<
+      | { kind: 'recent'; term: string }
+      | { kind: 'trending'; query: string; scope: string }
+      | { kind: 'fixed'; label: string; to: string }
+    > = [];
+    for (const term of recentSearches) {
+      items.push({ kind: 'recent', term });
+    }
+    for (const trend of TRENDING_SEARCHES) {
+      items.push({ kind: 'trending', query: trend.query, scope: trend.scope });
+    }
+    for (const fixed of FIXED_SEARCH_SUGGESTIONS) {
+      items.push({ kind: 'fixed', label: fixed.label, to: fixed.to });
+    }
+    return items;
+  }, [recentSearches]);
 
   const handleSearchKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
     inputRef: React.RefObject<HTMLInputElement | null>
   ) => {
     if (e.key === 'Escape') {
-      onToggleSearch(false);
+      setSearchOpen(false);
       setActiveSuggestionIdx(-1);
       inputRef.current?.blur();
       return;
@@ -127,42 +246,90 @@ export function BoutiqueHeader({
 
     // Optional inline word completion via Tab or ArrowRight at end of input (never forced on Enter)
     if (
+      hasQuery &&
       inlineCompletion &&
       (e.key === 'Tab' ||
         (e.key === 'ArrowRight' &&
           e.currentTarget.selectionStart === e.currentTarget.value.length))
     ) {
       e.preventDefault();
-      onSearchChange(inlineCompletion);
+      setSearchQuery(inlineCompletion);
       return;
     }
 
-    if (suggestions.length === 0) return;
+    const totalItems = hasQuery ? suggestions.length : emptyModeItems.length;
+    if (totalItems === 0) return;
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      onToggleSearch(true);
-      setActiveSuggestionIdx((prev) => (prev + 1) % suggestions.length);
+      setSearchOpen(true);
+      setActiveSuggestionIdx((prev) => (prev + 1) % totalItems);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      onToggleSearch(true);
-      setActiveSuggestionIdx((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+      setSearchOpen(true);
+      setActiveSuggestionIdx((prev) => (prev <= 0 ? totalItems - 1 : prev - 1));
+    }
+  };
+
+  const handleSearchFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (hasQuery) {
+      const chosen =
+        activeSuggestionIdx >= 0 && suggestions[activeSuggestionIdx]
+          ? suggestions[activeSuggestionIdx]
+          : searchQuery;
+      setSearchQuery(chosen);
+      submitWordSearch(chosen);
+      return;
+    }
+
+    if (activeSuggestionIdx >= 0 && emptyModeItems[activeSuggestionIdx]) {
+      const item = emptyModeItems[activeSuggestionIdx];
+      if (item.kind === 'recent') {
+        setSearchQuery(item.term);
+        submitWordSearch(item.term);
+      } else if (item.kind === 'trending') {
+        setSearchQuery(item.query);
+        submitWordSearch(item.query, item.scope);
+      } else {
+        handleFixedSuggestionClick(item.label, item.to);
+      }
+      return;
+    }
+
+    if (searchQuery.trim()) {
+      submitWordSearch(searchQuery);
     }
   };
 
   const renderSearchBox = (variant: 'mobile' | 'desktop') => {
     const boxRef = variant === 'desktop' ? desktopSearchRef : mobileSearchRef;
     const inputRef = variant === 'desktop' ? desktopInputRef : mobileInputRef;
-    const showSuggestions = searchOpen && searchQuery.trim().length > 0 && suggestions.length > 0;
+
+    // Show Trending/Fixed/Recent ONLY when focused with empty input; hide as user types to show word completions
+    const showEmptyDiscovery = searchOpen && !hasQuery;
+    const showWordCompletions = searchOpen && hasQuery && suggestions.length > 0;
+    const showDropdown = showEmptyDiscovery || showWordCompletions;
+
     const showGhost =
       Boolean(inlineCompletion) &&
       searchQuery.length > 0 &&
       !searchQuery.startsWith(' ') &&
       inlineCompletion!.toLowerCase().startsWith(searchQuery.toLowerCase());
 
+    const trendingOffset = recentSearches.length;
+    const fixedOffset = recentSearches.length + TRENDING_SEARCHES.length;
+
     return (
       <div
         ref={boxRef}
+        onBlur={(e) => {
+          const nextFocused = e.relatedTarget as Node | null;
+          if (!nextFocused || !boxRef.current?.contains(nextFocused)) {
+            setSearchOpen(false);
+            setActiveSuggestionIdx(-1);
+          }
+        }}
         className={
           variant === 'desktop'
             ? 'relative w-full max-w-[210px] lg:max-w-[270px] xl:max-w-[330px] 2xl:max-w-[420px]'
@@ -170,14 +337,8 @@ export function BoutiqueHeader({
         }
       >
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const chosen =
-              activeSuggestionIdx >= 0 && suggestions[activeSuggestionIdx]
-                ? suggestions[activeSuggestionIdx]
-                : searchQuery;
-            submitWordSearch(chosen);
-          }}
+          onSubmit={handleSearchFormSubmit}
+          role="search"
           className="relative flex items-center h-9 2xl:h-10 w-full rounded-full border border-[#E6DDD0] bg-white focus-within:border-[#7C1D26]"
         >
           <button
@@ -204,18 +365,17 @@ export function BoutiqueHeader({
             type="text"
             inputMode="search"
             value={searchQuery}
-            onFocus={() => {
-              if (searchQuery.trim().length > 0) onToggleSearch(true);
-            }}
+            onFocus={() => setSearchOpen(true)}
             onChange={(e) => {
               const nextVal = e.target.value;
-              onSearchChange(nextVal);
-              onToggleSearch(nextVal.trim().length > 0);
+              setSearchQuery(nextVal);
+              setSearchOpen(true);
             }}
             onKeyDown={(e) => handleSearchKeyDown(e, inputRef)}
             placeholder={t.searchPlaceholder}
             aria-label={t.searchPlaceholder}
             aria-autocomplete="both"
+            aria-expanded={showDropdown}
             autoComplete="off"
             className="relative z-10 h-full w-full rounded-full bg-transparent pl-9 pr-8 text-xs sm:text-sm 2xl:text-base text-[#231712] placeholder:text-[#635147]/75 focus:outline-none"
           />
@@ -224,8 +384,8 @@ export function BoutiqueHeader({
             <button
               type="button"
               onClick={() => {
-                onSearchChange('');
-                onToggleSearch(false);
+                setSearchQuery('');
+                setSearchOpen(true);
                 setActiveSuggestionIdx(-1);
                 inputRef.current?.focus();
               }}
@@ -237,14 +397,130 @@ export function BoutiqueHeader({
           )}
         </form>
 
-        {/* Optional Word-Completion Suggestions Only (no live product cards) */}
-        {showSuggestions && (
+        {/* Empty-Focus: Recent Searches + Trending + Fixed Suggestions (disappears as user types) */}
+        {showEmptyDiscovery && (
+          <div
+            className={`absolute left-0 top-11 z-50 rounded-2xl border border-[#E6DDD0] bg-white p-3 shadow-xl space-y-3 ${
+              variant === 'desktop' ? 'w-[320px] lg:w-[380px]' : 'right-0'
+            }`}
+          >
+            {recentSearches.length > 0 && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#635147]">
+                    Recent Searches
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setRecentSearches([])}
+                    className="text-[11px] font-medium text-[#7C1D26] hover:underline cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                </div>
+                <ul className="divide-y divide-[#F4EDE2]">
+                  {recentSearches.map((term, idx) => (
+                    <li key={term} className="flex items-center justify-between gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery(term);
+                          submitWordSearch(term);
+                        }}
+                        className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                          activeSuggestionIdx === idx
+                            ? 'bg-[#F4EDE2] font-semibold text-[#231712]'
+                            : 'text-[#231712] hover:bg-[#FCF9F4]'
+                        }`}
+                      >
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#635147]" />
+                        <span className="truncate">{term}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRecentSearches((prev) => prev.filter((item) => item !== term))
+                        }
+                        aria-label={`Remove ${term} from recent searches`}
+                        className="shrink-0 rounded p-1 text-[#635147] hover:bg-[#F4EDE2] hover:text-[#231712] cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#635147]">
+                <TrendingUp className="h-3 w-3 text-[#7C1D26]" />
+                <span>Trending</span>
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {TRENDING_SEARCHES.map((trend, idx) => {
+                  const isActive = activeSuggestionIdx === trendingOffset + idx;
+                  return (
+                    <button
+                      key={trend.query}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(trend.query);
+                        submitWordSearch(trend.query, trend.scope);
+                      }}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#7C1D26] bg-[#7C1D26] text-white'
+                          : 'border-[#E6DDD0] bg-[#FCF9F4] text-[#231712] hover:border-[#7C1D26] hover:text-[#7C1D26]'
+                      }`}
+                    >
+                      {trend.query}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#F4EDE2] pt-2.5">
+              <p className="flex items-center gap-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-[#635147]">
+                <Sparkles className="h-3 w-3 text-[#7C1D26]" />
+                <span>Popular Categories</span>
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {FIXED_SEARCH_SUGGESTIONS.map((item, idx) => {
+                  const isActive = activeSuggestionIdx === fixedOffset + idx;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => handleFixedSuggestionClick(item.label, item.to)}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#7C1D26] bg-[#7C1D26] text-white'
+                          : 'border-[#E6DDD0] bg-white text-[#635147] hover:border-[#7C1D26] hover:text-[#7C1D26]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* While Typing: Neat Word-Completion Suggestions Only (Trending/Fixed hidden) */}
+        {showWordCompletions && (
           <div
             className={`absolute left-0 top-11 z-50 rounded-2xl border border-[#E6DDD0] bg-white py-1.5 shadow-xl ${
               variant === 'desktop' ? 'w-[300px] lg:w-[360px]' : 'right-0'
             }`}
           >
-            <ul role="listbox" aria-label="Word completion suggestions" className="divide-y divide-[#F4EDE2]">
+            <ul
+              role="listbox"
+              aria-label="Word completion suggestions"
+              className="divide-y divide-[#F4EDE2]"
+            >
               {suggestions.map((word, idx) => (
                 <li
                   key={word}
@@ -255,7 +531,7 @@ export function BoutiqueHeader({
                   <button
                     type="button"
                     onClick={() => {
-                      onSearchChange(word);
+                      setSearchQuery(word);
                       submitWordSearch(word);
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2 text-left text-[#635147] cursor-pointer"
@@ -268,7 +544,7 @@ export function BoutiqueHeader({
                   <button
                     type="button"
                     onClick={() => {
-                      onSearchChange(word);
+                      setSearchQuery(word);
                       inputRef.current?.focus();
                     }}
                     aria-label={`Use word ${word}`}
@@ -309,8 +585,11 @@ export function BoutiqueHeader({
             </div>
 
             {/* Top-Center: Single-Line Brand ("Kora + Logo + Loom") */}
-            <a
-              href="#top"
+            <Link
+              to="/"
+              onClick={() => {
+                if (isHomePage) window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               aria-label={`${BRAND_INFO.name} Home`}
               className="inline-flex items-center justify-center gap-1.5 sm:gap-2 justify-self-center whitespace-nowrap group"
             >
@@ -321,7 +600,7 @@ export function BoutiqueHeader({
               <span className="font-display text-[15px] min-[375px]:text-[16px] sm:text-xl lg:text-[22px] 2xl:text-[26px] font-bold tracking-tight text-[#231712] group-hover:text-[#7C1D26] transition-colors">
                 {BRAND_INFO.secondWord}
               </span>
-            </a>
+            </Link>
 
             {/* Top-Right: Responsive Website Language Selector + Wishlist, Account & Bag */}
             <div className="flex items-center justify-end justify-self-end gap-0.5 sm:gap-1.5 2xl:gap-2.5">
@@ -371,7 +650,7 @@ export function BoutiqueHeader({
             </div>
           </div>
 
-          {/* Mobile Row 2 (< md): Preserve Mobile Search Layout + Responsive In-DOM Language Selector */}
+          {/* Mobile Row 2 (< md): Mobile Search Bar + Responsive In-DOM Language Selector */}
           <div className="flex items-center gap-1.5 md:hidden">
             {renderSearchBox('mobile')}
             <LanguageSelector
@@ -384,17 +663,24 @@ export function BoutiqueHeader({
         </div>
       </header>
 
-      {/* Slide-Out Boutique Menu Drawer (works across Mobile, Tablet, Laptop & Desktop) */}
+      {/* Slide-Out Boutique Menu Drawer (uniform across Mobile, Tablet, Laptop & Desktop) */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-black/45" onClick={() => setMenuOpen(false)} />
-          <div className="relative z-10 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-[#FCF9F4] p-5 shadow-2xl">
+          <div className="relative z-10 flex h-[100dvh] w-80 max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-[#FCF9F4] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#E6DDD0] pb-3.5">
-              <div className="flex items-center gap-2 min-w-0">
+              <Link
+                to="/"
+                onClick={() => {
+                  setMenuOpen(false);
+                  if (isHomePage) window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex items-center gap-2 min-w-0"
+              >
                 <span className="font-display text-sm font-bold text-[#231712]">{BRAND_INFO.firstWord}</span>
                 <BoutiqueLogoMark className="h-7 w-7 rounded-lg shrink-0" />
                 <span className="font-display text-sm font-bold text-[#231712] truncate">{BRAND_INFO.secondWord}</span>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
@@ -420,7 +706,11 @@ export function BoutiqueHeader({
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (isHomePage) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else {
+                    navigate('/');
+                  }
                 }}
                 className="flex min-h-[42px] items-center rounded-lg px-3 text-left hover:bg-[#F4EDE2] cursor-pointer"
               >
@@ -445,7 +735,9 @@ export function BoutiqueHeader({
                     <button
                       type="button"
                       onClick={() => handleSelectCatAndScroll('All')}
-                      className="flex min-h-[38px] items-center justify-between px-4 text-xs text-[#231712] hover:bg-[#F4EDE2] cursor-pointer"
+                      className={`flex min-h-[38px] items-center justify-between px-4 text-xs hover:bg-[#F4EDE2] cursor-pointer ${
+                        activeCategory === 'All' ? 'font-semibold text-[#7C1D26]' : 'text-[#231712]'
+                      }`}
                     >
                       <span>{t.allSarees}</span>
                     </button>
@@ -454,7 +746,9 @@ export function BoutiqueHeader({
                         key={cat.id}
                         type="button"
                         onClick={() => handleSelectCatAndScroll(cat.id)}
-                        className="flex min-h-[38px] items-center justify-between px-4 text-xs text-[#231712] hover:bg-[#F4EDE2] cursor-pointer"
+                        className={`flex min-h-[38px] items-center justify-between px-4 text-xs hover:bg-[#F4EDE2] cursor-pointer ${
+                          activeCategory === cat.id ? 'font-semibold text-[#7C1D26]' : 'text-[#231712]'
+                        }`}
                       >
                         <span>{t.categories[cat.id]}</span>
                       </button>
@@ -483,7 +777,9 @@ export function BoutiqueHeader({
                         key={cat.id}
                         type="button"
                         onClick={() => handleSelectCatAndScroll(cat.id)}
-                        className="flex min-h-[38px] items-center justify-between px-4 text-xs text-[#231712] hover:bg-[#F4EDE2] cursor-pointer"
+                        className={`flex min-h-[38px] items-center justify-between px-4 text-xs hover:bg-[#F4EDE2] cursor-pointer ${
+                          activeCategory === cat.id ? 'font-semibold text-[#7C1D26]' : 'text-[#231712]'
+                        }`}
                       >
                         <span>{t.categories[cat.id]}</span>
                       </button>

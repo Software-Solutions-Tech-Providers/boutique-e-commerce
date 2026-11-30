@@ -21,6 +21,20 @@ export const TRENDING_SEARCHES: ReadonlyArray<{ query: string; scope: SearchScop
   { query: 'Temple Jhumka', scope: 'Jewellery' },
 ];
 
+export interface FixedSearchSuggestion {
+  label: string;
+  to: string;
+  queryText?: string;
+}
+
+export const FIXED_SEARCH_SUGGESTIONS: ReadonlyArray<FixedSearchSuggestion> = [
+  { label: 'Silk Sarees', to: '/collections/silk-sarees', queryText: 'Silk Sarees' },
+  { label: 'Cotton & Linen', to: '/collections/cotton-linen', queryText: 'Cotton' },
+  { label: 'Tissue Linen', to: '/collections?cat=Linen+Sarees', queryText: 'Tissue Linen' },
+  { label: 'Blouses & Jewellery', to: '/collections/blouses-jewellery', queryText: 'Blouse' },
+  { label: 'Bridal & Festive', to: '/collections?occasion=Bridal+%26+Festive', queryText: 'Bridal' },
+];
+
 export interface SearchSuggestion {
   id: string;
   text: string;
