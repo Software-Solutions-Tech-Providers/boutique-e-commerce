@@ -258,7 +258,7 @@ export function BoutiqueCartDrawer() {
                           </button>
                         </div>
                         <span className="text-sm font-semibold text-[#231712] tabular-nums">
-                          {formatINR(item.unitPrice * item.quantity)}
+                          {formatINR(item.lineTotal)}
                         </span>
                       </div>
                     </div>

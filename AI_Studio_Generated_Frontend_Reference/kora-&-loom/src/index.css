@@ -73,7 +73,7 @@
 
 @media (max-width: 767px) {
   body[data-pdp-sticky="true"] {
-    --pdp-sticky-offset: 4.5rem;
+    --pdp-sticky-offset: 4.25rem;
   }
 }
 

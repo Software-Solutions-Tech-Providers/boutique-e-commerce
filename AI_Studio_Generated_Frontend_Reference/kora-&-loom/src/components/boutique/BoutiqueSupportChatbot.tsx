@@ -119,7 +119,7 @@ export function BoutiqueSupportChatbot() {
     <>
       {/* Compact Floating Action Dock: Separate Instagram Icon + WhatsApp-Style "Help" Support Icon */}
       {!open && (
-        <div className="fixed bottom-14 right-2.5 z-40 flex flex-col items-end gap-2 md:bottom-5 md:right-5">
+        <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--pdp-sticky-offset,0px))] right-2.5 z-40 flex flex-col items-end gap-2 transition-[bottom] duration-200 md:bottom-5 md:right-5">
           <a
             href={BRAND_INFO.instagramUrl}
             target="_blank"

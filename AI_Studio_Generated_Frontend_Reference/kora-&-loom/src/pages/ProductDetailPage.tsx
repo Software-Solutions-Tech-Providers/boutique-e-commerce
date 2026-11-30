@@ -781,11 +781,11 @@ export function ProductDetailPage() {
         </section>
       )}
 
-      {/* 8. Sticky Bottom Add to Cart Bar for Mobile (slides smoothly above MobileBottomNav) */}
+      {/* 8. Sticky Bottom Add to Cart Bar for Mobile (slides smoothly above BoutiqueMobileBottomBar) */}
       <div
         data-visible={showStickyBar ? 'true' : 'false'}
         aria-hidden={!showStickyBar}
-        className="kl-sticky-bar fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-[#E5E0D8] bg-white/95 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-xl md:hidden"
+        className="kl-sticky-bar fixed bottom-[calc(3rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-[#E5E0D8] bg-white/95 backdrop-blur-md px-3 sm:px-4 py-2.5 shadow-xl md:hidden"
       >
         <div className="flex items-center gap-2.5 max-w-lg mx-auto">
           <button

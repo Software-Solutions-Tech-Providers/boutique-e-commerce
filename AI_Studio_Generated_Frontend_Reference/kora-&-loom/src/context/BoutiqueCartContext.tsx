@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { getBoutiqueProductId, getProductToBoutiqueId, SareeProduct } from '../data/boutiqueData';
 import { PRODUCTS } from '../data/products';
-import { getCartKey, useStore } from './StoreContext';
+import { getCartKey, getEffectiveLineTotal, useStore } from './StoreContext';
 
 export interface BoutiqueCartItem {
   cartKey: string;
@@ -13,6 +13,7 @@ export interface BoutiqueCartItem {
   unitPrice: number;
   originalUnitPrice: number;
   quantity: number;
+  lineTotal: number;
 }
 
 interface BoutiqueCartContextValue {
@@ -38,6 +39,8 @@ interface BoutiqueCartContextValue {
   quickViewProduct: SareeProduct | null;
   openQuickView: (product: SareeProduct) => void;
   closeQuickView: () => void;
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
 }
 
 const BoutiqueCartContext = createContext<BoutiqueCartContextValue | null>(null);
@@ -53,6 +56,7 @@ export function getBoutiqueCartKey(item: Pick<BoutiqueCartItem, 'cartKey' | 'pro
 export function BoutiqueCartProvider({ children }: { children: React.ReactNode }) {
   const store = useStore();
   const [quickViewProduct, setQuickViewProduct] = useState<SareeProduct | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const cart = useMemo<BoutiqueCartItem[]>(
     () =>
@@ -66,17 +70,15 @@ export function BoutiqueCartProvider({ children }: { children: React.ReactNode }
         unitPrice: item.unitPrice,
         originalUnitPrice: item.mrp,
         quantity: item.quantity,
+        lineTotal: getEffectiveLineTotal(item),
       })),
     [store.cart]
   );
 
-  const wishlistIds = useMemo(() => {
-    const ids = new Set<string>(store.wishlistIds);
-    for (const id of store.wishlistIds) {
-      ids.add(getProductToBoutiqueId(id));
-    }
-    return Array.from(ids);
-  }, [store.wishlistIds]);
+  const wishlistIds = useMemo(
+    () => Array.from(new Set(store.wishlistIds.map((id) => getProductToBoutiqueId(id)))),
+    [store.wishlistIds]
+  );
 
   const addToCart = useCallback(
     (product: SareeProduct, optionLabel?: string, quantity = 1) => {
@@ -150,6 +152,8 @@ export function BoutiqueCartProvider({ children }: { children: React.ReactNode }
         quickViewProduct,
         openQuickView: (p) => setQuickViewProduct(p),
         closeQuickView: () => setQuickViewProduct(null),
+        searchQuery,
+        setSearchQuery,
       }}
     >
       {children}
