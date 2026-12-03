@@ -1,0 +1,461 @@
+import type { Product, ReelItem } from '../types/storefront';
+
+const LONG_PROVENANCE_DESCRIPTION =
+  'Handwoven along the banks of the Vaigai river in Madurai using traditional three-shuttle korvai technique, where the body warp and contrasting temple-border weft are interlocked by two weavers working in tandem over fourteen days. ' +
+  'Every pallu motif draws inspiration from seventeenth-century Meenakshi Sundareswarar temple carvings, finished with hand-twisted silk tassels (kuchus) by third-generation artisans in West Masi Street. ' +
+  'Includes a 0.90m unstitched zari-bordered blouse piece woven on the same loom so the sheen, weight, and colour temperature match seamlessly under both natural daylight and warm mandapam lighting. ' +
+  'Store folded in unbleached breathable cotton muslin, refold every ninety days along alternating creases, and avoid direct perfume contact on pure tested gold-dipped silver zari threads. ' +
+  'Certified Handloom Mark heritage weave · Dispatched in heirloom keepsake box from Madurai & Chennai within 1–2 business days with complimentary 7-day drape exchange and custom blouse tailoring assistance via WhatsApp concierge. ' +
+  'Note for international & bridal trousseau patrons: minor slubs and hand-guided weft shifts are authentic signatures of pit-loom weaving rather than machine defects, ensuring no two Vaigai Boutique heirlooms are ever identical in texture or drape.';
+
+export const WORST_CASE_PRODUCTS: Product[] = [
+  {
+    id: 'wc-01',
+    slug: 'kanchipuram-thirumangalam-korvai-temple-border-muhurtham-pure-zari-silk-saree',
+    sku: 'VGB-WC-LONG-SKU-0001-2026-KANCHI',
+    name: 'Kanchipuram Thirumangalam Korvai Temple-Border Muhurtham Pure Zari Silk Saree — Royal Kumkum & Antique Gold Heritage Loom Edition',
+    category: 'sarees',
+    fabric: 'Pure Kanchipuram Handloom Korvai Mulberry Tissue Silk',
+    weaveFamily: 'Kanchipuram',
+    price: 999999,
+    mrp: 1299999,
+    isNew: true,
+    isBestseller: true,
+    isBridal: true,
+    rating: 5.0,
+    reviewCount: 1284,
+    color: 'Kumkum',
+    colorHex: '#7C1D2E',
+    occasions: ['Wedding', 'Festive', 'Party'],
+    images: ['/images/saree-kumkum.jpg', '/images/bridal-hero.jpg'],
+    shortDescription:
+      'Extreme price (₹9,99,999), long hyphenated compound title, and 1,284 reviews stress-testing Price badge wrapping, header truncation, and tabular-nums alignment.',
+    details: [
+      'Fabric: Pure Kanchipuram Handloom Korvai Mulberry Tissue Silk with tested gold zari',
+      'Weave: Three-shuttle interlocked korvai temple border',
+      'Blouse: 0.95m matching kumkum brocade unstitched silk blouse',
+    ],
+    careInstructions: [
+      'Dry clean only.',
+      'Store wrapped in unbleached muslin away from humidity.',
+    ],
+    blouseIncluded: '0.95m matching kumkum brocade unstitched silk blouse',
+    lengthMeters: '5.5m saree + 0.95m blouse (6.45m total · 840g heirloom weight)',
+  },
+  {
+    id: 'wc-02',
+    slug: 'unbreakable-identifier-and-broken-image-url',
+    sku: '9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7e6f-UNBREAKABLE',
+    name: 'VGB2026KANCHIPURAMZARICORRIDORLIMITEDEDITIONUNBREAKABLETITLE9F8E7D6C5B4A',
+    category: 'sarees',
+    fabric: 'BenachrichtigungseinstellungenZariSilk',
+    weaveFamily: 'Tissue & Organza',
+    price: 1499,
+    mrp: 1499,
+    isNew: true,
+    isBestseller: true,
+    rating: 4.5,
+    reviewCount: 42,
+    color: 'Royal Blue',
+    colorHex: '#1E4A7A',
+    occasions: ['Festive', 'Party'],
+    images: ['/images/non-existent-404-saree.jpg'],
+    shortDescription:
+      'Unbreakable title and fabric string (no spaces) plus a 404 broken image URL and zero discount (price === mrp).',
+    details: [
+      'SKU Reference: bartholomew.fitzgerald@northwind-industries-holdings.example.com',
+      'URL: https://example.com/workspaces/vaigai/collections/q3-launch/9f8e7d6c5b4a?tab=comments&filter=unresolved',
+    ],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: '0.85m matching blouse',
+    lengthMeters: '5.5m+0.85m=6.35m_unbreakable_length_specification_string',
+  },
+  {
+    id: 'wc-03',
+    slug: 'single-char-name-empty-images',
+    sku: 'V',
+    name: 'S',
+    category: 'sarees',
+    fabric: 'Cotton',
+    weaveFamily: 'Sungudi & Cotton',
+    price: 499,
+    mrp: 499,
+    isNew: true,
+    isBestseller: false,
+    rating: 3.5,
+    reviewCount: 1,
+    color: 'Ivory',
+    colorHex: '#E8DEC8',
+    occasions: ['Everyday'],
+    images: [],
+    shortDescription:
+      'One-character product name, empty images array, count=1 review, empty details/care arrays, and price ₹499 below the hardcoded 850 filter slider minimum.',
+    details: [],
+    careInstructions: [],
+    blouseIncluded: '',
+    lengthMeters: '5.5m',
+  },
+  {
+    id: 'wc-04',
+    slug: 'tamil-script-diacritics-emoji-saree',
+    sku: 'VGB-தமிழ்-004',
+    name: '✨ மதுரை வைகை சுங்குடி பட்டுப் புடவை — காஞ்சிபுரம் கோர்வை & Đặng Thị Ngọc Hân Edit 👩🏽‍💻',
+    category: 'sarees',
+    fabric: 'மதுரை சுங்குடி கைத்தறி பருத்தி (Sungudi)',
+    weaveFamily: 'Sungudi & Cotton',
+    price: 1284,
+    mrp: 2499,
+    isNew: true,
+    isBestseller: true,
+    rating: 4.8,
+    reviewCount: 0,
+    color: 'Mustard',
+    colorHex: '#D1A032',
+    occasions: ['Festive', 'Everyday'],
+    images: ['/images/saree-sungudi.jpg'],
+    shortDescription:
+      'Tamil script, Vietnamese stacked diacritics, leading emoji, and ZWJ emoji sequence testing line-height clipping and serif font fallback.',
+    details: [
+      'நெசவு: மதுரை மேலமாசி வீதி கைத்தறி சுங்குடி',
+      'Weave: Hand-dyed Madurai Sungudi with temple border',
+    ],
+    careInstructions: ['Cold hand wash separately.'],
+    blouseIncluded: '0.85m matching cotton blouse',
+    lengthMeters: '5.5m saree + 0.85m blouse',
+  },
+  {
+    id: 'wc-05',
+    slug: 'rtl-escaping-and-above-slider-max',
+    sku: 'VGB-RTL-005',
+    name: 'نور الهدى — <script>alert(1)</script> &amp; **Zari** Brocade Saree',
+    category: 'sarees',
+    fabric: 'Katan Banarasi silk',
+    weaveFamily: 'Banarasi',
+    price: 2501,
+    mrp: 3500,
+    isNew: false,
+    isBestseller: true,
+    isBridal: true,
+    rating: 4.9,
+    reviewCount: 19,
+    color: 'Plum',
+    colorHex: '#4B1D3F',
+    occasions: ['Wedding', 'Party'],
+    images: ['/images/saree-plum.jpg'],
+    shortDescription:
+      'Line one: RTL Arabic prefix + literal HTML/markdown escaping check.\nLine two: Priced at ₹2,501 — 1 rupee above the hardcoded 2,500 ShopPage max slider.',
+    details: [
+      'Escaping check: <b>Not bold</b> &amp; **not markdown**',
+      'Escaping check: <b>Not bold</b> &amp; **not markdown**',
+    ],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: '0.90m plum silk brocade blouse',
+    lengthMeters: '5.5m saree + 0.90m blouse',
+  },
+  {
+    id: 'wc-06',
+    slug: 'price-exceeds-mrp-float-zero-rating',
+    sku: 'VGB-FLT-006',
+    name: 'Aleksandra Wiśniewska-Kowalczyk — Temple Ivory Kasavu Tissue Organza',
+    category: 'sarees',
+    fabric: 'Tissue silk',
+    weaveFamily: 'Tissue & Organza',
+    price: 1899.75,
+    mrp: 1500,
+    isNew: false,
+    isBestseller: true,
+    rating: 0,
+    reviewCount: 1000000,
+    color: 'Ivory',
+    colorHex: '#E8DEC8',
+    occasions: ['Wedding', 'Festive'],
+    images: ['/images/saree-ivory.jpg'],
+    shortDescription:
+      'Hyphenated Polish diacritics, fractional float price (1899.75) higher than MRP (1500), zero rating, and 1,000,000 review count.',
+    details: ['Fabric: Translucent ivory tissue silk'],
+    careInstructions: ['Dry clean recommended.'],
+    blouseIncluded: '0.85m ivory blouse',
+    lengthMeters: '5.5m saree + 0.85m blouse',
+  },
+  {
+    id: 'wc-07',
+    slug: 'long-description-whitespace-name',
+    sku: 'VGB-DESC-007',
+    name: '  Christopher   Alexander   Montgomery   III — Emerald Courtyard Heritage Tissue  ',
+    category: 'sarees',
+    fabric: 'Bridal stone silk',
+    weaveFamily: 'Kanchipuram',
+    price: 14999,
+    mrp: 19999,
+    isNew: true,
+    isBestseller: false,
+    isBridal: true,
+    rating: 4.9,
+    reviewCount: 64,
+    color: 'Emerald',
+    colorHex: '#235943',
+    occasions: ['Wedding', 'Festive', 'Party', 'Everyday'],
+    images: ['/images/saree-royal-blue.jpg', '/images/saree-ivory.jpg'],
+    shortDescription: LONG_PROVENANCE_DESCRIPTION,
+    details: [
+      'Paramètres de confidentialité et de sécurité — long translated specification note',
+      'Includes full trousseau muslin box and zari authenticity certificate',
+    ],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: '0.95m embroidered emerald blouse',
+    lengthMeters: '5.5m saree + 0.95m blouse',
+  },
+  {
+    id: 'wc-08',
+    slug: 'two-letter-name-lehenga',
+    sku: 'VGB-L-008',
+    name: 'Jo',
+    category: 'lehengas',
+    fabric: 'Tissue silk',
+    weaveFamily: 'Tissue & Organza',
+    price: 4999,
+    mrp: 6500,
+    isNew: true,
+    isBestseller: true,
+    isBridal: true,
+    rating: 4.7,
+    reviewCount: 1,
+    color: 'Rose',
+    colorHex: '#DDA4B4',
+    occasions: ['Wedding', 'Party'],
+    images: ['/images/saree-rose.jpg'],
+    shortDescription:
+      'Two-letter product name in Lehengas category with count=1 review and price ₹4,999.',
+    details: ['Category: Bridal Lehenga Edit'],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: 'Unstitched choli & organza dupatta included',
+    lengthMeters: '4.2m flair skirt + 2.5m dupatta',
+  },
+  {
+    id: 'wc-09',
+    slug: 'seans-apostrophe-kurti-under-1200',
+    sku: 'VGB-K-009',
+    name: "Seán O'Brien-Ó Súilleabháin — Madurai Mull Cotton Anarkali Kurti Set",
+    category: 'kurtis',
+    fabric: 'Narayanpet cotton',
+    weaveFamily: 'Sungudi & Cotton',
+    price: 990,
+    mrp: 1350,
+    isNew: false,
+    isBestseller: true,
+    rating: 4.6,
+    reviewCount: 12,
+    color: 'Black',
+    colorHex: '#1D1B1C',
+    occasions: ['Everyday', 'Festive'],
+    images: ['/images/saree-black-zari.jpg'],
+    shortDescription:
+      'Apostrophes and Gaelic accents in Kurti category priced under ₹1,200 for the HomePage budget tab.',
+    details: ['Includes kurta, straight pant, and handloom dupatta'],
+    careInstructions: ['Gentle cold wash.'],
+    blouseIncluded: 'Full 3-piece stitched set',
+    lengthMeters: '46in kurta length',
+  },
+  {
+    id: 'wc-10',
+    slug: 'maria-jose-jewellery-budget',
+    sku: 'VGB-J-010',
+    name: 'María José de la Cruz y Fernández — Antique Temple Kemp Jhumkas (Gold Plated)',
+    category: 'jewellery',
+    fabric: 'Tissue silk',
+    weaveFamily: 'Kanchipuram',
+    price: 799,
+    mrp: 1199,
+    isNew: true,
+    isBestseller: false,
+    rating: 4.9,
+    reviewCount: 8,
+    color: 'Mustard',
+    colorHex: '#D1A032',
+    occasions: ['Wedding', 'Festive', 'Party'],
+    images: ['/images/saree-mustard.jpg'],
+    shortDescription:
+      'Spanish lowercase particles in Jewellery category priced under ₹1,200.',
+    details: ['Handcrafted Madurai temple kemp earrings'],
+    careInstructions: ['Store in dry zip pouch away from moisture.'],
+    blouseIncluded: 'N/A (Jewellery)',
+    lengthMeters: '5.2cm drop length',
+  },
+];
+
+export const EMPTY_PRODUCTS: Product[] = [];
+
+export const ONE_PRODUCT: Product[] = [
+  {
+    id: 'one-01',
+    slug: 'madurai-kumkum-tissue-silk-saree',
+    sku: 'VGB-ONE-001',
+    name: 'Madurai Kumkum — Zari Tissue Silk Saree',
+    category: 'sarees',
+    fabric: 'Tissue silk',
+    weaveFamily: 'Tissue & Organza',
+    price: 1190,
+    mrp: 1590,
+    isNew: true,
+    isBestseller: true,
+    isBridal: true,
+    rating: 4.9,
+    reviewCount: 1,
+    color: 'Kumkum',
+    colorHex: '#7C1D2E',
+    occasions: ['Wedding', 'Festive', 'Party', 'Everyday'],
+    images: ['/images/saree-kumkum.jpg', '/images/bridal-hero.jpg'],
+    shortDescription:
+      'Single-item dataset testing count=1 pluralization ("1 piece", "1 item") and single-card grid balance.',
+    details: ['Single-item fixture for count=1 pluralization & layout verification.'],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: '0.85m matching unstitched silk blouse',
+    lengthMeters: '5.5m saree + 0.85m blouse',
+  },
+];
+
+const THOUSAND_IMAGES = [
+  '/images/saree-kumkum.jpg',
+  '/images/saree-sungudi.jpg',
+  '/images/saree-plum.jpg',
+  '/images/saree-ivory.jpg',
+  '/images/saree-rose.jpg',
+  '/images/saree-mustard.jpg',
+  '/images/saree-royal-blue.jpg',
+  '/images/saree-black-zari.jpg',
+];
+
+const THOUSAND_FABRICS = [
+  'Tissue silk',
+  'Bridal stone silk',
+  'Narayanpet cotton',
+  'Katan Banarasi silk',
+] as const;
+
+const THOUSAND_WEAVES = [
+  'Tissue & Organza',
+  'Kanchipuram',
+  'Sungudi & Cotton',
+  'Banarasi',
+] as const;
+
+const THOUSAND_COLORS = [
+  { name: 'Kumkum', hex: '#7C1D2E' },
+  { name: 'Plum', hex: '#4B1D3F' },
+  { name: 'Emerald', hex: '#235943' },
+  { name: 'Royal Blue', hex: '#1E4A7A' },
+  { name: 'Ivory', hex: '#E8DEC8' },
+  { name: 'Rose', hex: '#DDA4B4' },
+  { name: 'Mustard', hex: '#D1A032' },
+  { name: 'Black', hex: '#1D1B1C' },
+];
+
+const THOUSAND_CATEGORIES = [
+  'sarees',
+  'sarees',
+  'sarees',
+  'lehengas',
+  'kurtis',
+  'co-ords',
+  'jewellery',
+] as const;
+
+const THOUSAND_PREFIXES = [
+  'Madurai Kumkum',
+  'Kanchipuram Korvai',
+  'Vaigai Sungudi',
+  'Temple Ivory',
+  'Lotus Rose',
+  'Haldi Marigold',
+  'Peacock Indigo',
+  'Chettinad Wine',
+  'Meenakshi Bridal',
+  'Kaveri Mist',
+];
+
+export const THOUSAND_PRODUCTS: Product[] = Array.from({ length: 1000 }, (_, i) => {
+  const num = i + 1;
+  const color = THOUSAND_COLORS[i % THOUSAND_COLORS.length];
+  const fabric = THOUSAND_FABRICS[i % THOUSAND_FABRICS.length];
+  const weaveFamily = THOUSAND_WEAVES[i % THOUSAND_WEAVES.length];
+  const category = THOUSAND_CATEGORIES[i % THOUSAND_CATEGORIES.length];
+  const prefix = THOUSAND_PREFIXES[i % THOUSAND_PREFIXES.length];
+  const price = 850 + ((i * 137) % 1600);
+  const mrp = price + 350 + ((i * 53) % 400);
+
+  return {
+    id: `vb-1k-${String(num).padStart(4, '0')}`,
+    slug: `vaigai-loom-edition-${num}`,
+    sku: `VGB-1K-${String(num).padStart(4, '0')}`,
+    name: `${prefix} #${num} — ${fabric} Heritage Weave`,
+    category,
+    fabric,
+    weaveFamily,
+    price,
+    mrp,
+    isNew: i % 4 === 0,
+    isBestseller: i % 5 === 0,
+    isBridal: i % 7 === 0,
+    rating: Number((4.3 + ((i % 7) * 0.1)).toFixed(1)),
+    reviewCount: 1 + (i % 120),
+    color: color.name,
+    colorHex: color.hex,
+    occasions: i % 2 === 0 ? ['Wedding', 'Festive'] : ['Festive', 'Party', 'Everyday'],
+    images: [THOUSAND_IMAGES[i % THOUSAND_IMAGES.length]],
+    shortDescription: `1,000-row performance test item #${num} in ${color.name} ${fabric}.`,
+    details: [`Handloom weave #${num}`, `Colorway: ${color.name}`],
+    careInstructions: ['Dry clean only.'],
+    blouseIncluded: '0.85m matching unstitched blouse',
+    lengthMeters: '5.5m saree + 0.85m blouse',
+  };
+});
+
+export const WORST_CASE_REELS: ReelItem[] = [
+  {
+    id: 'wc-reel-1',
+    title: 'Kanchipuram Thirumangalam Korvai Temple-Border Muhurtham Pure Zari Silk Saree Drape',
+    caption:
+      '✨ மதுரை வைகை சுங்குடி & Kanchipuram korvai pure zari silk · ₹9,99,999 heirloom edit with <script>safe</script> text.',
+    thumbnail: '/images/non-existent-reel-404.jpg',
+    duration: '128:45',
+    productSlug: 'kanchipuram-thirumangalam-korvai-temple-border-muhurtham-pure-zari-silk-saree',
+    instagramUrl: 'https://www.instagram.com/',
+    fabricTag: 'Pure Kanchipuram Korvai Silk · ₹9,99,999',
+  },
+  {
+    id: 'wc-reel-2',
+    title: 'S',
+    caption: 'Single-char title and unbreakable hashtag #MaduraiKanchipuramPureZariHandloomSilk2026',
+    thumbnail: '/images/saree-royal-blue.jpg',
+    duration: '0:01',
+    productSlug: 'single-char-name-empty-images',
+    instagramUrl: 'https://www.instagram.com/',
+    fabricTag: 'Cotton · ₹499',
+  },
+];
+
+export const EMPTY_REELS: ReelItem[] = [];
+
+export const ONE_REEL: ReelItem[] = [
+  {
+    id: 'one-reel-1',
+    title: 'Madurai Kumkum Tissue Silk Drape',
+    caption: 'Single reel fixture for 1/1 pagination check.',
+    thumbnail: '/images/saree-kumkum.jpg',
+    duration: '0:28',
+    productSlug: 'madurai-kumkum-tissue-silk-saree',
+    instagramUrl: 'https://www.instagram.com/',
+    fabricTag: 'Tissue silk · ₹1,190',
+  },
+];
+
+export const THOUSAND_REELS: ReelItem[] = Array.from({ length: 1000 }, (_, i) => ({
+  id: `reel-1k-${i + 1}`,
+  title: `Vaigai Loom Reel #${i + 1} — Handwoven Drape`,
+  caption: `Lookbook reel #${i + 1} showcasing Madurai & Kanchipuram weaves.`,
+  thumbnail: THOUSAND_IMAGES[i % THOUSAND_IMAGES.length],
+  duration: `0:${String(15 + (i % 45)).padStart(2, '0')}`,
+  productSlug: `vaigai-loom-edition-${i + 1}`,
+  instagramUrl: 'https://www.instagram.com/',
+  fabricTag: `${THOUSAND_FABRICS[i % THOUSAND_FABRICS.length]} · ₹${850 + ((i * 137) % 1600)}`,
+}));

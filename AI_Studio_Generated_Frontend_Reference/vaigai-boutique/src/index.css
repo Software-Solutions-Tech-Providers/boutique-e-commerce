@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+:root {
+  /* Vaigai Boutique — Royal Madurai Kumkum, Temple Zari Gold & Raw Silk Ivory */
+  --bg: #FAF6F1;
+  --cream: #F5ECE3;
+  --soft-bg: rgba(255, 255, 255, 0.78);
+  --brand: #6B1D2F;
+  --brand-hover: #521423;
+  --wine: #250A14;
+  --ink: #1C1216;
+  --muted: #65595D;
+  --soft: #9B8F93;
+  --on-dark: #F7EFE6;
+  --gold: #C89B3C;
+  --gold-bright: #DDB55A;
+  --ok: #266B47;
+  --tint: #F6ECEF;
+  --tint-line: #E5CFD5;
+  --line: #E6D8D0;
+  --soft-line: rgba(230, 216, 208, 0.88);
+  --danger: #B8382E;
+
+  --r-sm: 6px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+
+  --soft-shadow: 0 1px 2px rgba(37, 10, 20, 0.04), 0 14px 34px -16px rgba(37, 10, 20, 0.16);
+  --fab-shadow: 0 10px 26px rgba(37, 10, 20, 0.24);
+
+  /* Motion tokens — Emil Kowalski easing & duration scale */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 140ms;
+  --dur-ui: 220ms;
+  --dur-panel: 340ms;
+  --dur-exit: 220ms;
+
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Jost", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-ed {
+  font-family: var(--font-serif);
+}
+
+.font-sans-ui {
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.vaigai-wordmark {
+  background: linear-gradient(120deg, #8E6522 0%, #C89B3C 38%, #865E1D 70%, #B88730 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vaigai-wordmark-dark {
+  background: linear-gradient(120deg, #E2C174 0%, #F4DFA6 48%, #C89B3C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.container-vb {
+  width: 100%;
+  max-width: 1206px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .container-vb {
+    padding-inline: 28px;
+  }
+}
+
+.soft-card {
+  background: var(--soft-bg);
+  border: 1px solid var(--soft-line);
+  border-radius: var(--r-md);
+  box-shadow: var(--soft-shadow);
+}
+
+.gold-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.gold-dots span {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 999px;
+  background-color: var(--gold);
+  opacity: 0.78;
+}
+
+.gold-dots span:nth-child(odd) {
+  opacity: 0.45;
+}
+
+.pimg-zoom {
+  transition: transform 420ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+
+.hover-scale-sm {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.press-tactile {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.press-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .pimg-zoom {
+    transform: scale(1.035);
+  }
+  .hover-scale-sm:hover,
+  .group:hover .hover-scale-sm {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes vb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vb-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vb-slide-right-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vb-slide-right-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vb-slide-left-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes vb-slide-left-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes vb-slide-bottom-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vb-slide-bottom-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vb-search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes vb-search-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes vb-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes vb-modal-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes vb-mega-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes vb-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes vb-hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.vb-backdrop[data-state="open"] {
+  animation: vb-fade-in var(--dur-ui) var(--ease-out) both;
+}
+
+.vb-backdrop[data-state="closing"] {
+  animation: vb-fade-out var(--dur-exit) var(--ease-out) both;
+}
+
+.vb-drawer-right[data-state="open"] {
+  animation: vb-slide-right-in var(--dur-panel) var(--ease-drawer) both;
+}
+
+.vb-drawer-right[data-state="closing"] {
+  animation: vb-slide-right-out var(--dur-exit) var(--ease-drawer) both;
+}
+
+.vb-drawer-left[data-state="open"] {
+  animation: vb-slide-left-in var(--dur-panel) var(--ease-drawer) both;
+}
+
+.vb-drawer-left[data-state="closing"] {
+  animation: vb-slide-left-out var(--dur-exit) var(--ease-drawer) both;
+}
+
+.vb-sheet-bottom[data-state="open"] {
+  animation: vb-slide-bottom-in var(--dur-panel) var(--ease-drawer) both;
+}
+
+.vb-sheet-bottom[data-state="closing"] {
+  animation: vb-slide-bottom-out var(--dur-exit) var(--ease-drawer) both;
+}
+
+.vb-search-panel[data-state="open"] {
+  animation: vb-search-in var(--dur-ui) var(--ease-out) both;
+}
+
+.vb-search-panel[data-state="closing"] {
+  animation: vb-search-out 180ms var(--ease-out) both;
+}
+
+.vb-modal-panel[data-state="open"] {
+  transform-origin: center;
+  animation: vb-modal-in var(--dur-ui) var(--ease-out) both;
+}
+
+.vb-modal-panel[data-state="closing"] {
+  transform-origin: center;
+  animation: vb-modal-out 180ms var(--ease-out) both;
+}
+
+.vb-mega-panel {
+  transform-origin: top center;
+  animation: vb-mega-in 180ms var(--ease-out) both;
+}
+
+.vb-mega-cols {
+  animation: vb-fade-in 150ms var(--ease-out) both;
+}
+
+.vb-badge-pop {
+  animation: vb-badge-in 160ms var(--ease-out) both;
+}
+
+.vb-hero-copy {
+  animation: vb-hero-copy-in 340ms var(--ease-out) both;
+}
+
+.vb-fade-swap {
+  animation: vb-fade-in 200ms var(--ease-out) both;
+}
+
+.vb-toast-item {
+  transition: transform 360ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+
+.vb-toast-item[data-state="entering"] {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+}
+
+.vb-toast-item[data-state="open"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.vb-toast-item[data-state="closing"] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  pointer-events: none;
+}
+
+/* Custom scrollbar hiding for horizontal tracks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 120ms;
+    --dur-ui: 160ms;
+    --dur-panel: 160ms;
+    --dur-exit: 140ms;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pimg-zoom,
+  .hover-scale-sm,
+  .press-tactile {
+    transition-property: opacity, background-color, border-color, color;
+    transition-duration: 150ms;
+  }
+
+  .group:hover .pimg-zoom,
+  .hover-scale-sm:hover,
+  .group:hover .hover-scale-sm,
+  .press-tactile:active:not(:disabled) {
+    transform: none;
+  }
+
+  .vb-drawer-right[data-state="open"],
+  .vb-drawer-left[data-state="open"],
+  .vb-sheet-bottom[data-state="open"],
+  .vb-search-panel[data-state="open"],
+  .vb-modal-panel[data-state="open"],
+  .vb-mega-panel,
+  .vb-badge-pop,
+  .vb-hero-copy {
+    animation-name: vb-fade-in;
+  }
+
+  .vb-drawer-right[data-state="closing"],
+  .vb-drawer-left[data-state="closing"],
+  .vb-sheet-bottom[data-state="closing"],
+  .vb-search-panel[data-state="closing"],
+  .vb-modal-panel[data-state="closing"] {
+    animation-name: vb-fade-out;
+  }
+
+  .vb-toast-item {
+    transition: opacity 160ms ease;
+  }
+
+  .vb-toast-item[data-state="entering"],
+  .vb-toast-item[data-state="closing"] {
+    transform: none;
+  }
+}
