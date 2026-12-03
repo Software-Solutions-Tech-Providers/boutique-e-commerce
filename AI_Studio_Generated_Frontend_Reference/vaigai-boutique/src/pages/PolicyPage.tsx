@@ -11,7 +11,7 @@ const POLICY_CONTENT: Record<string, { title: string; sections: { heading: strin
       },
       {
         heading: 'Damaged or Incorrect Weave',
-        body: 'Share a short unboxing video within 48 hours of delivery on WhatsApp (+91 98400 12345) or care@vaigaiboutique.com for an instant free replacement or full refund.',
+        body: 'Share a short unboxing video within 48 hours of delivery on WhatsApp (+91 81245 36947) or care@vaigaiboutique.com for an instant free replacement or full refund.',
       },
       {
         heading: 'Refund Timeline',

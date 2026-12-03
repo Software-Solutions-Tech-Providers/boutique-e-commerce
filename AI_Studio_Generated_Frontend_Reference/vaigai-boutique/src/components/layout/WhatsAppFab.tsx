@@ -20,7 +20,7 @@ export const WhatsAppFab: React.FC = () => {
 
   return (
     <a
-      href={`https://wa.me/919840012345?text=${encodeURIComponent(
+      href={`https://wa.me/918124536947?text=${encodeURIComponent(
         `Hi Vaigai Boutique, I have a question about this page: ${location.pathname}`,
       )}`}
       target="_blank"
