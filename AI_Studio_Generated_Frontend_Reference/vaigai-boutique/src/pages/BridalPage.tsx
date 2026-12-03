@@ -170,7 +170,7 @@ export const BridalPage: React.FC = () => {
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98400 12345"
+                    placeholder="+91 81245 36947"
                     className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
                   />
                 </div>

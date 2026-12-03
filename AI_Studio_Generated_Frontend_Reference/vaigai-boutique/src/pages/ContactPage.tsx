@@ -22,8 +22,8 @@ export const ContactPage: React.FC = () => {
           <div className="space-y-3 text-[14.5px] text-[var(--ink)]">
             <p className="flex items-center gap-3">
               <Phone className="w-4 h-4 text-[var(--brand)] shrink-0" />
-              <a href="tel:+919840012345" className="hover:text-[var(--brand)]">
-                +91 98400 12345
+              <a href="tel:+918124536947" className="hover:text-[var(--brand)]">
+                +91 81245 36947
               </a>
             </p>
             <p className="flex items-center gap-3">
@@ -38,7 +38,7 @@ export const ContactPage: React.FC = () => {
             </p>
           </div>
           <a
-            href="https://wa.me/919840012345"
+            href="https://wa.me/918124536947"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[var(--brand)] text-[var(--on-dark)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"

@@ -100,7 +100,7 @@ export const SiteFooter: React.FC = () => {
                   <Share2 className="w-4 h-4" strokeWidth={1.6} />
                 </a>
                 <a
-                  href="https://wa.me/919840012345"
+                  href="https://wa.me/918124536947"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Chat on WhatsApp"
@@ -167,7 +167,7 @@ export const SiteFooter: React.FC = () => {
         {/* Bottom Copyright & Payment Badges */}
         <div className="mt-5 px-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[var(--muted)]">
           <p className="text-center sm:text-left">
-            © 2026 Vaigai Boutique · Madurai &amp; Chennai, Tamil Nadu · +91 98400 12345 ·{' '}
+            © 2026 Vaigai Boutique · Madurai &amp; Chennai, Tamil Nadu · +91 81245 36947 ·{' '}
             <a
               href="mailto:care@vaigaiboutique.com"
               className="underline decoration-[var(--line)] hover:text-[var(--brand)]"
