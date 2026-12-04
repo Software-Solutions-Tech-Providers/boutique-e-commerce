@@ -9,6 +9,8 @@ import { WatchAndBuyStrip } from '../components/home/WatchAndBuyStrip';
 import { BridalEditBanner } from '../components/home/BridalEditBanner';
 import { LoomProvenanceCard } from '../components/home/LoomProvenanceCard';
 import { ProductCard } from '../components/catalog/ProductCard';
+import { TestimonialsCarousel } from '../components/home/TestimonialsCarousel';
+import { JsonLdSchema } from '../components/common/JsonLdSchema';
 
 type CollectionTab = 'new' | 'bestsellers' | 'budget';
 
@@ -244,6 +246,9 @@ export const HomePage: React.FC = () => {
       {/* 12. From the Loom to Your Wardrobe */}
       <LoomProvenanceCard />
 
+      {/* 12b. Customer Testimonials Carousel */}
+      <TestimonialsCarousel />
+
       {/* 13. Editorial Closing Statement */}
       <section className="container-vb mt-16 text-center py-6">
         <p className="font-serif-ed text-[30px] sm:text-[40px] leading-[1.2] text-[var(--ink)] max-w-xl mx-auto">
@@ -256,6 +261,8 @@ export const HomePage: React.FC = () => {
           Shop sarees
         </Link>
       </section>
+
+      <JsonLdSchema products={visibleNewArrivals} />
     </div>
   );
 };

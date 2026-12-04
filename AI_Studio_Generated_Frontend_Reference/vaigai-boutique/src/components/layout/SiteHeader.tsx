@@ -16,7 +16,20 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ dark = false }) => {
   const { savedIds } = useWishlist();
   const { openSearch, openMobileMenu } = useUI();
   const [openMegaId, setOpenMegaId] = useState<string | null>(null);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const isHome = location.pathname === '/';
+    const handleScroll = () => {
+      const threshold = isHome ? Math.max(480, window.innerHeight * 0.72) : 40;
+      setIsHeaderHidden(window.scrollY > threshold);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!openMegaId) return;
@@ -27,12 +40,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ dark = false }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [openMegaId]);
 
-  const activeMega = MAIN_NAV_ITEMS.find((item) => item.id === openMegaId && item.megaMenu);
-
   return (
     <header
       onMouseLeave={() => setOpenMegaId(null)}
-      className={`sticky top-0 z-[60] h-[74.8px] border-b backdrop-blur-[14px] transition-colors ${
+      className={`sticky top-0 z-[60] h-[74.8px] border-b backdrop-blur-[14px] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        isHeaderHidden
+          ? '-translate-y-full opacity-0 pointer-events-none'
+          : 'translate-y-0 opacity-100'
+      } ${
         dark
           ? 'bg-[#250A14]/90 border-white/10 text-[var(--on-dark)]'
           : 'bg-white/75 border-[var(--line)] text-[var(--ink)]'
@@ -116,6 +131,49 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ dark = false }) => {
                     />
                   )}
                 </Link>
+
+                {isExpanded && item.megaMenu && (
+                  <div className="absolute left-0 top-full pt-2 z-[70]">
+                    <div className="vb-mega-panel origin-top-left bg-white/98 backdrop-blur-md border border-[var(--line)] rounded-[20px] shadow-[var(--soft-shadow)] p-6 min-w-[460px] text-[var(--ink)]">
+                      <div key={item.id} className="vb-mega-cols grid grid-cols-2 gap-8">
+                        {item.megaMenu.map((col) => (
+                          <div key={col.heading} className="flex flex-col">
+                            <p className="text-[13px] font-semibold text-[var(--brand)] mb-3">
+                              {col.heading}
+                            </p>
+                            <ul className="space-y-2.5">
+                              {col.links.map((link) => (
+                                <li key={link.label}>
+                                  <Link
+                                    to={link.to}
+                                    onClick={() => setOpenMegaId(null)}
+                                    className="flex items-center justify-between text-[14px] text-[var(--ink)] hover:text-[var(--brand)] transition-colors"
+                                  >
+                                    <span>{link.label}</span>
+                                    {typeof link.count === 'number' && (
+                                      <span className="text-[12px] text-[var(--soft)] tabular-nums">
+                                        {link.count}
+                                      </span>
+                                    )}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                            {col.cta && (
+                              <Link
+                                to={col.cta.to}
+                                onClick={() => setOpenMegaId(null)}
+                                className="mt-5 text-[14px] font-semibold text-[var(--brand)] hover:underline"
+                              >
+                                {col.cta.label}
+                              </Link>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -202,47 +260,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ dark = false }) => {
         </div>
       </div>
 
-      {/* Floating Desktop Mega-Menu */}
-      {activeMega && activeMega.megaMenu && (
-        <div className="hidden xl:block absolute left-1/2 -translate-x-1/2 top-[72px] pt-2 z-[70]">
-          <div className="vb-mega-panel bg-white/98 backdrop-blur-md border border-[var(--line)] rounded-[20px] shadow-[var(--soft-shadow)] p-6 min-w-[460px] text-[var(--ink)]">
-            <div key={activeMega.id} className="vb-mega-cols grid grid-cols-2 gap-8">
-              {activeMega.megaMenu.map((col) => (
-                <div key={col.heading} className="flex flex-col">
-                  <p className="text-[13px] font-semibold text-[var(--brand)] mb-3">{col.heading}</p>
-                  <ul className="space-y-2.5">
-                    {col.links.map((link) => (
-                      <li key={link.label}>
-                        <Link
-                          to={link.to}
-                          onClick={() => setOpenMegaId(null)}
-                          className="flex items-center justify-between text-[14px] text-[var(--ink)] hover:text-[var(--brand)] transition-colors"
-                        >
-                          <span>{link.label}</span>
-                          {typeof link.count === 'number' && (
-                            <span className="text-[12px] text-[var(--soft)] tabular-nums">
-                              {link.count}
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {col.cta && (
-                    <Link
-                      to={col.cta.to}
-                      onClick={() => setOpenMegaId(null)}
-                      className="mt-5 text-[14px] font-semibold text-[var(--brand)] hover:underline"
-                    >
-                      {col.cta.label}
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 };

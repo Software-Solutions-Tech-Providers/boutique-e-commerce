@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import type { CategorySlug, OccasionType, SortOption } from '../types/storefront';
 import { PRODUCTS } from '../data/products';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { FilterSidebar } from '../components/catalog/FilterSidebar';
 import { MobileFilterSheet } from '../components/catalog/MobileFilterSheet';
 import { WatchAndBuyStrip } from '../components/home/WatchAndBuyStrip';
+import { SocialProofBar } from '../components/common/SocialProofBar';
+import { JsonLdSchema } from '../components/common/JsonLdSchema';
+import { ReviewDrawer } from '../components/overlays/ReviewDrawer';
 
 const CATEGORY_TABS: { slug: CategorySlug | 'all'; label: string; to: string }[] = [
   { slug: 'all', label: 'All', to: '/shop' },
@@ -75,6 +78,9 @@ export const ShopPage: React.FC = () => {
   );
   const [sort, setSort] = useState<SortOption>(sortParam);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [isReviewDrawerOpen, setIsReviewDrawerOpen] = useState(false);
+  const [notifyEmail, setNotifyEmail] = useState('');
+  const [notifySubmitted, setNotifySubmitted] = useState(false);
 
   // Sync URL searchParams when navigating between /shop?... links
   const [prevSearchKey, setPrevSearchKey] = useState(searchParams.toString());
@@ -174,6 +180,10 @@ export const ShopPage: React.FC = () => {
             </span>
           </div>
           <p className="mt-2 text-[14.5px] text-[var(--muted)] leading-relaxed">{meta.subtitle}</p>
+          <SocialProofBar
+            onOpenReviews={() => setIsReviewDrawerOpen(true)}
+            className="mt-4 !justify-start"
+          />
         </div>
       </section>
 
@@ -247,21 +257,27 @@ export const ShopPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2.5 ml-auto">
-              <label htmlFor="catalog-sort" className="text-[13px] text-[var(--muted)]">
+              <label htmlFor="catalog-sort" className="text-[13px] text-[var(--muted)] whitespace-nowrap">
                 Sort
               </label>
-              <select
-                id="catalog-sort"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortOption)}
-                className="h-10 pl-4 pr-8 rounded-full border border-[var(--line)] bg-white text-[13.5px] font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
-              >
-                <option value="pop">Popularity</option>
-                <option value="new">New arrivals</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-                <option value="rating">Customer rating</option>
-              </select>
+              <div className="relative">
+                <select
+                  id="catalog-sort"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortOption)}
+                  className="appearance-none h-10 pl-4 pr-9 rounded-full border border-[var(--line)] bg-white text-[13.5px] font-medium text-[var(--ink)] focus:outline-none focus:border-[var(--brand)] cursor-pointer transition-colors"
+                >
+                  <option value="pop">Featured</option>
+                  <option value="new">Newest</option>
+                  <option value="low">Price: Low to High</option>
+                  <option value="high">Price: High to Low</option>
+                  <option value="rating">Top Rated</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]"
+                  strokeWidth={1.8}
+                />
+              </div>
             </div>
           </div>
 
@@ -269,11 +285,48 @@ export const ShopPage: React.FC = () => {
           {filteredProducts.length === 0 ? (
             <div className="soft-card p-10 text-center space-y-4">
               <p className="font-serif-ed text-[26px] text-[var(--ink)]">
-                No pieces match these filters.
+                {hasActiveFilters
+                  ? 'No pieces match these filters.'
+                  : `${meta.title} — new edit arriving soon.`}
               </p>
               <p className="text-[14.5px] text-[var(--muted)] max-w-md mx-auto">
-                Try removing a filter or two, or explore our curated Madurai &amp; Kanchipuram sarees.
+                {hasActiveFilters
+                  ? 'Try removing a filter or two, or explore our curated Madurai & Kanchipuram sarees.'
+                  : 'Leave your email and we will notify you the moment this small-batch edit drops.'}
               </p>
+              {!hasActiveFilters && (
+                notifySubmitted ? (
+                  <p className="text-[14px] font-medium text-[var(--ok)]">
+                    You’re on the list—we’ll notify you as soon as {meta.title.toLowerCase()} drop.
+                  </p>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!notifyEmail.trim()) return;
+                      setNotifySubmitted(true);
+                      setNotifyEmail('');
+                    }}
+                    className="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto pt-1"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={notifyEmail}
+                      onChange={(e) => setNotifyEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      aria-label="Email for new edit notifications"
+                      className="w-full sm:flex-1 h-11 px-4 rounded-full border border-[var(--line)] bg-white text-[14px] text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto h-11 px-6 rounded-full bg-[var(--brand)] text-[var(--on-dark)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap"
+                    >
+                      Notify me when the new edit drops
+                    </button>
+                  </form>
+                )
+              )}
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 {hasActiveFilters && (
                   <button
@@ -286,7 +339,7 @@ export const ShopPage: React.FC = () => {
                 )}
                 <Link
                   to="/shop/sarees"
-                  className="inline-flex items-center h-11 px-6 rounded-full bg-[var(--brand)] text-[var(--on-dark)] text-[14px] font-semibold"
+                  className="inline-flex items-center h-11 px-6 rounded-full border border-[var(--line)] bg-white text-[var(--ink)] text-[14px] font-semibold hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors"
                 >
                   Browse Sarees
                 </Link>
@@ -354,6 +407,12 @@ export const ShopPage: React.FC = () => {
         onClearAll={clearAll}
         hasActiveFilters={hasActiveFilters}
       />
+
+      <ReviewDrawer
+        isOpen={isReviewDrawerOpen}
+        onClose={() => setIsReviewDrawerOpen(false)}
+      />
+      <JsonLdSchema products={filteredProducts} />
     </div>
   );
 };
