@@ -19,6 +19,8 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useUI } from '../context/UIContext';
 import { ProductCard } from '../components/catalog/ProductCard';
+import { ProductReviewsSection } from '../components/product/ProductReviewsSection';
+import { ProductImageViewer } from '../components/product/ProductImageViewer';
 import { SafeImage } from '../components/common/SafeImage';
 
 export const ProductDetailPage: React.FC = () => {
@@ -59,6 +61,7 @@ const ProductDetailContent: React.FC<{ product: (typeof PRODUCTS)[number] }> = (
   const { showToast } = useUI();
 
   const [qty, setQty] = useState(1);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [openAccordion, setOpenAccordion] = useState<'details' | 'care' | 'shipping' | null>('details');
   const [pincode, setPincode] = useState('');
@@ -172,13 +175,19 @@ const ProductDetailContent: React.FC<{ product: (typeof PRODUCTS)[number] }> = (
               className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-[20px] bg-[var(--cream)] border border-[var(--soft-line)]"
             >
               {product.images.map((img, i) => (
-                <div key={`${img}-${i}`} className="w-full shrink-0 snap-center aspect-[3/4]">
+                <button
+                  key={`${img}-${i}`}
+                  type="button"
+                  onClick={() => setViewerIndex(i)}
+                  aria-label={`Open ${product.name} image ${i + 1} in viewer`}
+                  className="w-full shrink-0 snap-center aspect-[3/4] cursor-zoom-in"
+                >
                   <img
                     src={img}
                     alt={`${product.name} view ${i + 1}`}
                     className="w-full h-full object-cover object-top"
                   />
-                </div>
+                </button>
               ))}
             </div>
 
@@ -207,16 +216,19 @@ const ProductDetailContent: React.FC<{ product: (typeof PRODUCTS)[number] }> = (
           {/* Desktop Stacked Portrait Gallery */}
           <div className="hidden lg:grid gap-5">
             {product.images.map((img, i) => (
-              <div
+              <button
                 key={`${img}-${i}`}
-                className="aspect-[3/4] rounded-[24px] overflow-hidden bg-[var(--cream)] border border-[var(--soft-line)]"
+                type="button"
+                onClick={() => setViewerIndex(i)}
+                aria-label={`Open ${product.name} image ${i + 1} in viewer`}
+                className="aspect-[3/4] rounded-[24px] overflow-hidden bg-[var(--cream)] border border-[var(--soft-line)] cursor-zoom-in"
               >
                 <img
                   src={img}
                   alt={`${product.name} view ${i + 1}`}
                   className="w-full h-full object-cover object-top"
                 />
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -490,6 +502,13 @@ const ProductDetailContent: React.FC<{ product: (typeof PRODUCTS)[number] }> = (
         </div>
       </div>
 
+      {/* Customer Reviews */}
+      <ProductReviewsSection
+        productName={product.name}
+        rating={product.rating}
+        reviewCount={product.reviewCount}
+      />
+
       {/* Recently Viewed Grid */}
       {recentlyViewed.length > 0 && (
         <section className="mt-16 pt-10 border-t border-[var(--line)]">
@@ -559,6 +578,13 @@ const ProductDetailContent: React.FC<{ product: (typeof PRODUCTS)[number] }> = (
           </div>
         </div>
       )}
+      <ProductImageViewer
+        images={product.images}
+        productName={product.name}
+        activeIndex={viewerIndex}
+        onClose={() => setViewerIndex(null)}
+        onChangeIndex={setViewerIndex}
+      />
     </div>
   );
 };

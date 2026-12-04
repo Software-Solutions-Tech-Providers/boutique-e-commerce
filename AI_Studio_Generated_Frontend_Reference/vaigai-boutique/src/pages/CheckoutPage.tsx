@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Lock, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronDown, Lock, ShieldCheck, Tag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useUI } from '../context/UIContext';
 import { VaigaiBrandMark } from '../components/layout/VaigaiBrandMark';
@@ -33,6 +33,28 @@ export const CheckoutPage: React.FC = () => {
     pincode: '',
     state: 'Tamil Nadu',
   });
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const markTouched = (field: string) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const errors = {
+    firstName: !form.firstName.trim() ? 'Enter your first name' : '',
+    lastName: !form.lastName.trim() ? 'Enter your last name' : '',
+    mobile: !/^[6-9]\d{9}$/.test(form.mobile)
+      ? 'Enter a valid 10-digit Indian mobile number'
+      : '',
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())
+      ? 'Enter a valid email address'
+      : '',
+    address: form.address.trim().length < 6 ? 'Enter your full street address' : '',
+    city: !form.city.trim() ? 'Enter your city' : '',
+    pincode: !/^[1-9]\d{5}$/.test(form.pincode)
+      ? 'Enter a valid 6-digit Indian pincode'
+      : '',
+  };
+
+  const isAddressValid = Object.values(errors).every((err) => !err);
 
   const onlineSavings = paymentMethod === 'online' ? 22 : 0;
   const codFee = paymentMethod === 'cod' ? 40 : 0;
@@ -40,6 +62,16 @@ export const CheckoutPage: React.FC = () => {
 
   const handleAddressSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched({
+      firstName: true,
+      lastName: true,
+      mobile: true,
+      email: true,
+      address: true,
+      city: true,
+      pincode: true,
+    });
+    if (!isAddressValid) return;
     setStep('payment');
   };
 
@@ -133,7 +165,7 @@ export const CheckoutPage: React.FC = () => {
             {/* Left Form */}
             <div className="lg:col-span-7 soft-card p-6 sm:p-8 bg-white">
               {step === 'address' ? (
-                <form onSubmit={handleAddressSubmit} className="space-y-4">
+                <form onSubmit={handleAddressSubmit} noValidate className="space-y-4">
                   <h1 className="font-serif-ed text-[26px] font-medium text-[var(--ink)] mb-2">
                     1. Contact and delivery address
                   </h1>
@@ -146,10 +178,22 @@ export const CheckoutPage: React.FC = () => {
                       <input
                         id="co-first"
                         required
+                        maxLength={40}
                         value={form.firstName}
-                        onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                        onBlur={() => markTouched('firstName')}
+                        onChange={(e) => setForm({ ...form, firstName: e.target.value.slice(0, 40) })}
+                        aria-invalid={Boolean(touched.firstName && errors.firstName)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] focus:outline-none transition-colors ${
+                          touched.firstName && errors.firstName
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.firstName && errors.firstName && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.firstName}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="co-last" className="block text-[13px] font-medium mb-1">
@@ -158,10 +202,22 @@ export const CheckoutPage: React.FC = () => {
                       <input
                         id="co-last"
                         required
+                        maxLength={40}
                         value={form.lastName}
-                        onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                        onBlur={() => markTouched('lastName')}
+                        onChange={(e) => setForm({ ...form, lastName: e.target.value.slice(0, 40) })}
+                        aria-invalid={Boolean(touched.lastName && errors.lastName)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] focus:outline-none transition-colors ${
+                          touched.lastName && errors.lastName
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.lastName && errors.lastName && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.lastName}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -174,13 +230,29 @@ export const CheckoutPage: React.FC = () => {
                         id="co-mobile"
                         required
                         type="tel"
-                        pattern="[6-9][0-9]{9}"
-                        title="Enter a valid 10-digit Indian mobile number"
+                        inputMode="numeric"
+                        maxLength={10}
                         placeholder="10-digit mobile"
                         value={form.mobile}
-                        onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                        onBlur={() => markTouched('mobile')}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            mobile: e.target.value.replace(/\D/g, '').slice(0, 10),
+                          })
+                        }
+                        aria-invalid={Boolean(touched.mobile && errors.mobile)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] tabular-nums focus:outline-none transition-colors ${
+                          touched.mobile && errors.mobile
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.mobile && errors.mobile && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.mobile}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="co-email" className="block text-[13px] font-medium mb-1">
@@ -190,10 +262,22 @@ export const CheckoutPage: React.FC = () => {
                         id="co-email"
                         required
                         type="email"
+                        maxLength={100}
                         value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                        onBlur={() => markTouched('email')}
+                        onChange={(e) => setForm({ ...form, email: e.target.value.slice(0, 100) })}
+                        aria-invalid={Boolean(touched.email && errors.email)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] focus:outline-none transition-colors ${
+                          touched.email && errors.email
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.email && errors.email && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -204,10 +288,22 @@ export const CheckoutPage: React.FC = () => {
                     <input
                       id="co-address"
                       required
+                      maxLength={160}
                       value={form.address}
-                      onChange={(e) => setForm({ ...form, address: e.target.value })}
-                      className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                      onBlur={() => markTouched('address')}
+                      onChange={(e) => setForm({ ...form, address: e.target.value.slice(0, 160) })}
+                      aria-invalid={Boolean(touched.address && errors.address)}
+                      className={`w-full h-11 px-4 rounded-full border text-[14px] focus:outline-none transition-colors ${
+                        touched.address && errors.address
+                          ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                          : 'border-[var(--line)] focus:border-[var(--brand)]'
+                      }`}
                     />
+                    {touched.address && errors.address && (
+                      <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                        {errors.address}
+                      </p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -218,10 +314,22 @@ export const CheckoutPage: React.FC = () => {
                       <input
                         id="co-city"
                         required
+                        maxLength={50}
                         value={form.city}
-                        onChange={(e) => setForm({ ...form, city: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)]"
+                        onBlur={() => markTouched('city')}
+                        onChange={(e) => setForm({ ...form, city: e.target.value.slice(0, 50) })}
+                        aria-invalid={Boolean(touched.city && errors.city)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] focus:outline-none transition-colors ${
+                          touched.city && errors.city
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.city && errors.city && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.city}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="co-pin" className="block text-[13px] font-medium mb-1">
@@ -230,13 +338,29 @@ export const CheckoutPage: React.FC = () => {
                       <input
                         id="co-pin"
                         required
+                        inputMode="numeric"
                         maxLength={6}
-                        pattern="[1-9][0-9]{5}"
-                        title="Enter a valid 6-digit Indian pincode"
+                        placeholder="6-digit pincode"
                         value={form.pincode}
-                        onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-                        className="w-full h-11 px-4 rounded-full border border-[var(--line)] text-[14px] focus:outline-none focus:border-[var(--brand)] tabular-nums"
+                        onBlur={() => markTouched('pincode')}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            pincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+                          })
+                        }
+                        aria-invalid={Boolean(touched.pincode && errors.pincode)}
+                        className={`w-full h-11 px-4 rounded-full border text-[14px] tabular-nums focus:outline-none transition-colors ${
+                          touched.pincode && errors.pincode
+                            ? 'border-[var(--danger)] focus:border-[var(--danger)]'
+                            : 'border-[var(--line)] focus:border-[var(--brand)]'
+                        }`}
                       />
+                      {touched.pincode && errors.pincode && (
+                        <p role="alert" className="mt-1 text-[12px] text-[var(--danger)]">
+                          {errors.pincode}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -244,19 +368,25 @@ export const CheckoutPage: React.FC = () => {
                     <label htmlFor="co-state" className="block text-[13px] font-medium mb-1">
                       State
                     </label>
-                    <select
-                      id="co-state"
-                      value={form.state}
-                      onChange={(e) => setForm({ ...form, state: e.target.value })}
-                      className="w-full h-11 px-4 rounded-full border border-[var(--line)] bg-white text-[14px] focus:outline-none focus:border-[var(--brand)]"
-                    >
-                      <option>Tamil Nadu</option>
-                      <option>Karnataka</option>
-                      <option>Kerala</option>
-                      <option>Maharashtra</option>
-                      <option>Telangana</option>
-                      <option>Delhi</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="co-state"
+                        value={form.state}
+                        onChange={(e) => setForm({ ...form, state: e.target.value })}
+                        className="appearance-none w-full h-11 pl-4 pr-9 rounded-full border border-[var(--line)] bg-white text-[14px] focus:outline-none focus:border-[var(--brand)] cursor-pointer transition-colors"
+                      >
+                        <option>Tamil Nadu</option>
+                        <option>Karnataka</option>
+                        <option>Kerala</option>
+                        <option>Maharashtra</option>
+                        <option>Telangana</option>
+                        <option>Delhi</option>
+                      </select>
+                      <ChevronDown
+                        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]"
+                        strokeWidth={1.8}
+                      />
+                    </div>
                   </div>
 
                   <div className="pt-2">

@@ -52,6 +52,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </span>
         )}
 
+        {(product.isBestseller || product.isBridal) && (
+          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center h-[24px] px-2.5 rounded-full bg-[var(--ink)]/80 text-white text-[11.5px] font-medium tracking-[0.01em] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            {product.isBridal ? 'Only 3 left' : 'Small-batch drop'}
+          </span>
+        )}
+
         <button
           type="button"
           onClick={handleWishlist}

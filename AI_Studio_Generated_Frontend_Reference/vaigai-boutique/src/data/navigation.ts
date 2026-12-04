@@ -13,12 +13,10 @@ export interface NavItem {
 }
 
 export const ANNOUNCEMENTS = [
-  'Free shipping above ₹1,499 across India',
-  'Cash on delivery available · 7-day size exchange',
-  'Use VAIGAI10 for 10% off your first weave',
-  'Buy 2 sarees, save 5% · Buy 3 or more, save 10%',
-  'Pay online and save ₹22 on every order',
-  'Handwoven in Madurai, Kanchipuram & Varanasi',
+  'Order before 4 PM IST for same-day dispatch from Madurai · Free shipping above ₹1,499',
+  'Free shipping above ₹1,499 across India · 30-day easy returns',
+  'Handcrafted small-batch weaves from Madurai, Kanchipuram & Varanasi',
+  'Cash on delivery available · Use VAIGAI10 for 10% off your first weave',
 ];
 
 export const MAIN_NAV_ITEMS: NavItem[] = [

@@ -45,6 +45,17 @@ export const AccountPage: React.FC = () => {
               Sign out
             </button>
           </div>
+
+          <div className="pt-5 mt-5 border-t border-[var(--soft-line)] text-left space-y-2.5">
+            <p className="text-[13px] font-semibold text-[var(--brand)]">
+              Care & Refer a Friend
+            </p>
+            <p className="text-[13.5px] text-[var(--muted)] leading-relaxed">
+              Store your handwoven sarees in breathable muslin away from direct sunlight. Share{' '}
+              <strong className="text-[var(--ink)]">VAIGAI250</strong> with a friend for ₹250 off
+              their first weave.
+            </p>
+          </div>
         </div>
       </div>
     );

@@ -1,12 +1,11 @@
 import React from 'react';
-import { Banknote, PackageCheck, RefreshCw, Scissors, Truck } from 'lucide-react';
+import { PackageCheck, RefreshCw, Scissors, Truck } from 'lucide-react';
 
 const PILLARS = [
-  { icon: Banknote, label: 'Cash on delivery across India' },
   { icon: Truck, label: 'Free shipping above ₹1,499' },
-  { icon: RefreshCw, label: '7-day size exchange' },
-  { icon: PackageCheck, label: 'Ships in 1–2 days from Madurai' },
-  { icon: Scissors, label: 'Blouse stitching on request' },
+  { icon: RefreshCw, label: '30-day easy returns' },
+  { icon: Scissors, label: 'Handcrafted small-batch' },
+  { icon: PackageCheck, label: 'Same-day dispatch before 4 PM' },
 ];
 
 export const TrustStrip: React.FC = () => {

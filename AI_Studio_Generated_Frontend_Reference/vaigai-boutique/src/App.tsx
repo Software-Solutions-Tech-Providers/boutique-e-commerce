@@ -9,6 +9,7 @@ import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
 import { MobileBottomTabBar } from './components/layout/MobileBottomTabBar';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { WhatsAppFab } from './components/layout/WhatsAppFab';
+import { BackToTopButton } from './components/layout/BackToTopButton';
 import { SearchOverlay } from './components/overlays/SearchOverlay';
 import { CartDrawer } from './components/overlays/CartDrawer';
 import { ReelPlayerModal } from './components/overlays/ReelPlayerModal';
@@ -94,6 +95,7 @@ const StorefrontShell: React.FC = () => {
 
       <SiteFooter />
       <WhatsAppFab />
+      <BackToTopButton />
       <MobileBottomTabBar />
       <MobileNavDrawer />
     </div>
